@@ -19,3 +19,13 @@ updates:
       interval: "weekly"
       day: "monday"
     labels: ["dependencies"]
+  - package-ecosystem: "pip"
+    directory: "/.github/requirements"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      build-tools:
+        patterns: ["*"]
+    labels: ["dependencies"]

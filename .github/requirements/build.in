@@ -1,0 +1,6 @@
+# Build tools for the release build job, installed with --require-hashes.
+# The build runs with --no-isolation, so the backend comes from here too (pyproject: setuptools>=68.0, wheel).
+# Regenerate: uv pip compile .github/requirements/build.in --generate-hashes --python-version 3.12 --python-platform x86_64-unknown-linux-gnu -o .github/requirements/build.txt
+build
+setuptools>=68.0
+wheel
