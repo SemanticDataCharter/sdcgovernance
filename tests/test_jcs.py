@@ -113,6 +113,18 @@ class TestStrings:
     def test_output_is_utf8_bytes(self):
         assert canonicalize_bytes("é") == b'"\xc3\xa9"'
 
+    @pytest.mark.parametrize("value", [
+        "\ud800", "a\udfffb", {"k": "\udc00"}, {"\ud83d": 1}, ["x", "\ud83d"],
+    ])
+    def test_an_unpaired_surrogate_is_a_jcs_error(self, value):
+        with pytest.raises(JCSError, match="surrogate"):
+            canonicalize(value)
+        with pytest.raises(JCSError, match="surrogate"):
+            canonicalize_bytes(value)
+
+    def test_a_paired_astral_character_is_emitted_literally(self):
+        assert canonicalize_bytes("\U0001F600") == '"\U0001F600"'.encode("utf-8")
+
 
 class TestKeyOrdering:
     def test_sorts_by_utf16_code_unit_not_code_point(self):
