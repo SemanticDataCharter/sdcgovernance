@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.2] - 2026-12-07
+
+### Fixed
+- `jcs`: a string holding an unpaired surrogate raises `JCSError` instead of `UnicodeEncodeError`, from `canonicalize`
+  as well as `canonicalize_bytes`. Such a string has no UTF-8 form and so no canonical form.
+
 ### Added
 - **Decision-table and governance-Receipt vectors** (`test-vectors/decision-tables.json`, `test-vectors/governance-receipts.json`), built from the library by `test-vectors/build_governance_vectors.py`, for other implementations to check against.
   - The tables give each `table_hash`, each decision with its matched rules, reasoning and errors, the spellings that hash alike, the tables that must not load, and the registry's version order. Python's semantics are spelled out where another language would differ.

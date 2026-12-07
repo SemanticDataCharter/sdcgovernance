@@ -83,6 +83,24 @@ class JCSError(ValueError):
     """
 
 
+def _refuse_surrogate(ch: str) -> None:
+    """
+    A surrogate on its own is not a Unicode scalar value, so it has no UTF-8
+    form and no canonical form (RFC 8785 output is UTF-8). A properly paired
+    astral character is one code point in a Python str and never gets here.
+    """
+    raise JCSError(
+        f"Unpaired surrogate U+{ord(ch):04X} in a string has no UTF-8 form "
+        "and cannot be canonicalized."
+    )
+
+
+def _check_scalar_values(value: str) -> None:
+    for ch in value:
+        if "\ud800" <= ch <= "\udfff":
+            _refuse_surrogate(ch)
+
+
 def _serialize_string(value: str) -> str:
     """Serialize a string per RFC 8785 §3.2.2.2."""
     out = ['"']
@@ -92,6 +110,8 @@ def _serialize_string(value: str) -> str:
             out.append(escape)
         elif ch < "\x20":
             out.append(f"\\u{ord(ch):04x}")
+        elif "\ud800" <= ch <= "\udfff":
+            _refuse_surrogate(ch)
         else:
             # Non-ASCII is emitted literally; the output is UTF-8.
             out.append(ch)
@@ -182,6 +202,8 @@ def _serialize(value: Any) -> str:
                 raise JCSError(
                     f"Object keys must be strings; got {type(key).__name__}."
                 )
+            # Checked before sorting, which encodes each key as UTF-16.
+            _check_scalar_values(key)
         # RFC 8785 §3.2.3: sort by UTF-16 code unit, not code point.
         # Encoding to UTF-16-BE and comparing bytes gives exactly that order.
         items = sorted(value.items(), key=lambda kv: kv[0].encode("utf-16-be"))
