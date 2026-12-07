@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.2] - 2026-12-07
+
 ### Fixed
 - `jcs`: a string holding an unpaired surrogate raises `JCSError` instead of `UnicodeEncodeError`, from `canonicalize`
   as well as `canonicalize_bytes`. Such a string has no UTF-8 form and so no canonical form.
